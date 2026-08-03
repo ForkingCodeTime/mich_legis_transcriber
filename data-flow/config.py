@@ -1,0 +1,21 @@
+import os
+from pathlib import Path
+
+DATA_DIR = Path(os.environ.get("DATA_DIR", "./data-storage"))
+VIDEO_DIR = DATA_DIR / "videos"
+DB_PATH = DATA_DIR / "state.db"
+
+SENATE_URL = "https://cloud.castus.tv/vod/misenate/?page=ALL"
+SENATE_MEDIA_TEMPLATE = "https://dlttx48mxf9m3.cloudfront.net/outputs/{id}/Default/HLS/1080p.m3u8"
+#api endpoint for listing all initially displayed videos
+SENATE_LISTING_URL = "https://tf4pr3wftk.execute-api.us-west-2.amazonaws.com/default/api/all"
+SENATE_PAGE_TEMPLATE = "https://cloud.castus.tv/vod/misenate/video/{id}?page=ALL"
+
+
+#TEST LIMITS
+VIDEO_DOWNLOAD_LIMIT = 3
+
+for d in (VIDEO_DIR,):
+    d.mkdir(parents=True, exist_ok=True)
+
+

@@ -1,0 +1,47 @@
+import sqlite3
+from datetime import datetime, timezone
+from . import config
+
+def connect_db():
+    conn = sqlite3.connect(config.DB_PATH)
+    conn.row_factory = sqlite3.Row
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS videos (
+            id  TEXT PRIMARY KEY,
+            source_id TEXT NOT NULL,
+            source TEXT NOT NULL,
+            title TEXT NOT NULL,
+            published_at DATETIME NOT NULL,
+            media_url TEXT
+            status TEXT NOT NULL DEFAULT 'discovered',
+            attempts INTEGER NOT NULL DEFAULT 0,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        )
+    """)
+    return conn
+
+
+def register(conn, v):
+    #should only add unknown videos, known videos should be ignored (INSERT OR IGNORE)
+    conn.execute(
+        "INSERT OR IGNORE INTO videos(id, source_id, source, title, published_at, media_url, status, attempts, updated_at)" 
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (f"{v.source}:{v.source_id}", v.id, v.source, v.title, v.published_at, v.media_url, v.status, v.attempts, datetime.now(timezone.utc).isoformat()),
+    )
+    conn.commit()
+
+def next_to_download(conn, limit):
+    return conn.execute(
+        "SELECT * FROM videos WHERE status = 'discovered' ORDER BY published_at DESC LIMIT ?",
+        (limit,),
+    ).fetchall()
+
+def set_status(conn, id, status):
+    conn.execute(
+        "UPDATE videos SET status = ?, updated_at = ? WHERE id = ?", 
+        (status, datetime.now(timezone.utc).isoformat(), id),
+    )
+    conn.commit()
+
+
+
