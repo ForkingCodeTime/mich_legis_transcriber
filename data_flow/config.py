@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-DATA_DIR = Path(os.environ.get("DATA_DIR", "./data-storage"))
+DATA_DIR = Path(os.environ.get("DATA_DIR", "./data_storage"))
 VIDEO_DIR = DATA_DIR / "videos"
 DB_PATH = DATA_DIR / "state.db"
 

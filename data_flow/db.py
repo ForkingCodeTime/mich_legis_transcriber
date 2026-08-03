@@ -12,7 +12,7 @@ def connect_db():
             source TEXT NOT NULL,
             title TEXT NOT NULL,
             published_at DATETIME NOT NULL,
-            media_url TEXT
+            media_url TEXT,
             status TEXT NOT NULL DEFAULT 'discovered',
             attempts INTEGER NOT NULL DEFAULT 0,
             updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -26,7 +26,7 @@ def register(conn, v):
     conn.execute(
         "INSERT OR IGNORE INTO videos(id, source_id, source, title, published_at, media_url, updated_at)" 
         "VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (f"{v.source}:{v.source_video_id}", v.source_video_id, v.source, v.title, v.published_at, v.media_url, datetime.now(timezone.utc).isoformat()),
+        (f"{v.source}:{v.source_video_id}", v.source_video_id, v.source, v.title, v.published_at.isoformat(), v.media_url, datetime.now(timezone.utc).isoformat()),
     )
     conn.commit()
 
