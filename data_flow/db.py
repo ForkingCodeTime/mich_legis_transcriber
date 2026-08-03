@@ -15,7 +15,8 @@ def connect_db():
             media_url TEXT,
             status TEXT NOT NULL DEFAULT 'discovered',
             attempts INTEGER NOT NULL DEFAULT 0,
-            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            last_error TEXT
         )
     """)
     return conn
@@ -36,6 +37,12 @@ def next_to_download(conn, limit):
         (limit,),
     ).fetchall()
 
+def next_to_transcribe(conn, limit):
+    return conn.execute(
+        "SELECT * FROM videos WHERE status = 'downloaded' ORDER BY published_at DESC LIMIT ?",
+        (limit,),
+    ).fetchall()
+
 def set_status(conn, id, status):
     conn.execute(
         "UPDATE videos SET status = ?, updated_at = ? WHERE id = ?", 
@@ -43,5 +50,15 @@ def set_status(conn, id, status):
     )
     conn.commit()
 
+def record_failure(conn, video_id, error_msg=None):
+    conn.execute(
+        "UPDATE videos SET attempts = attempts + 1, "
+        "status = CASE WHEN attempts + 1 >= ? THEN 'failed' ELSE 'discovered' END, "
+        "last_error = ?, "
+        "updated_at = ? WHERE id = ?",
+        (config.MAX_ATTEMPTS, error_msg,
+         datetime.now(timezone.utc).isoformat(), video_id),
+    )
+    conn.commit()
 
 

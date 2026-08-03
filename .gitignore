@@ -1,7 +1,8 @@
 .venv/
 .env
 .env.local
-data-storage/
+data_storage/
 __pycache__/
 *.pyc
 
+probe_output.json
