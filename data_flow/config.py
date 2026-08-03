@@ -12,6 +12,8 @@ SENATE_LISTING_URL = "https://tf4pr3wftk.execute-api.us-west-2.amazonaws.com/def
 SENATE_PAGE_TEMPLATE = "https://cloud.castus.tv/vod/misenate/video/{id}?page=ALL"
 
 
+LOOKBACK_DAYS = 60
+
 #TEST LIMITS
 VIDEO_DOWNLOAD_LIMIT = 3
 
