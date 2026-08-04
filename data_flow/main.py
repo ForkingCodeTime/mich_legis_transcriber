@@ -7,13 +7,13 @@ from datetime import datetime, timezone
 def reconcile_failures(conn):
     print("reconciling failures")
     removed = 0
-    for f in config.VIDEO_DIR.glob("*.partial.*"):
+    for f in config.VIDEO_DIR.glob("*.partial*"):
         f.unlink()
         removed += 1
     for f in config.AUDIO_DIR.glob("*"):
         f.unlink()
         removed += 1
-    for f in config.TRANSCRIPT_DIR.glob("*.partial.*"):
+    for f in config.TRANSCRIPT_DIR.glob("*.partial*"):
         f.unlink()
         removed += 1
     
@@ -24,10 +24,10 @@ def reconcile_failures(conn):
     )
     cur2 = conn.execute(
         "UPDATE videos SET status = 'downloaded', updated_at = ? "
-        "WHERE status = 'transcribing'",
+        "WHERE status IN ('extracting audio', 'extracted audio', 'transcribing')",
         (datetime.now(timezone.utc).isoformat(),),
     )
-
+    
     conn.commit()
     if removed or cur.rowcount or cur2.rowcount:
         print(f"reconcile: removed {removed} partial files, "

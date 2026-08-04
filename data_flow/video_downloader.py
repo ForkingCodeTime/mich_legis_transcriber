@@ -3,13 +3,13 @@ from . import config
 
 def download_video(video_row) -> tuple[bool, str]:
 
-    final_path = config.VIDEO_DIR / f"{video_row['id']}.mp4"
+    final_path = config.artifact_path(config.VIDEO_DIR, video_row['id'], ".mp4")
     partial = final_path.with_suffix(".mp4.partial")
 
     result = subprocess.run(
         [
             "yt-dlp",
-            "--no-progress",
+            #"--no-progress",
             "-o",
             str(partial),
             video_row['media_url']
