@@ -23,35 +23,6 @@ discovered → downloading → downloaded → extracting audio
                               failed  (after MAX_ATTEMPTS)
 ```
 
-**Idempotency.** Discovery uses `INSERT OR IGNORE` on a primary key of
-`{source}:{source_video_id}`, so re-polling a known video is a no-op. Each worker only
-claims rows in its stage's starting status, so completed work is never redone. Files are
-written to a `.partial` name and atomically renamed on completion — any file without
-"partial" in its name is complete by definition.
-
-**Failure handling.** Per-video failures are contained: the error text is recorded in
-`last_error`, `attempts` is incremented, and the row is returned to its stage's retry
-status. After `MAX_ATTEMPTS` the row parks at `failed` (a dead-letter queue) and is
-skipped thereafter. Retries happen on subsequent cycles rather than in a tight loop,
-which gives transient failures natural spacing.
-
-**Crash recovery.** On startup, `reconcile_failures` deletes all `.partial` files and
-all intermediate audio, then resets any row stuck mid-stage back to a status whose
-prerequisites verifiably exist on disk. Killing the process at any point and restarting
-it is a supported operation.
-
-## Sources
-
-| | Michigan Senate | Michigan House |
-|---|---|---|
-| Listing | Undocumented JSON API behind the Castus SPA (POST with channel id + pagination) | Server-rendered HTML, parsed with BeautifulSoup |
-| Media | HLS playlist, URL templated from the video id | Direct MP4, URL templated from the filename |
-| Identifier | Castus ObjectId | Archive filename |
-
-Both adapters return the same `FoundVideo` record, so nothing downstream knows which
-chamber a video came from. Adding a third source means writing one adapter file and
-adding it to the tuple in `main.py`.
-
 ## Running it
 
 Requires Python 3.12+ and `ffmpeg` on PATH.
