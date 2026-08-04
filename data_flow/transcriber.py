@@ -2,6 +2,7 @@ import subprocess
 from . import config
 from faster_whisper import WhisperModel
 import json
+from pathlib import Path
 
 
 def extract_audio(video_row) -> tuple[bool, str]:
