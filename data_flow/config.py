@@ -23,6 +23,11 @@ MAX_EXTRACT_AUDIO_PER_RUN = 3
 #setting failure limits on attempted downloads
 MAX_ATTEMPTS = 3
 
+def artifact_path(kind_dir: Path, video_id: str, ext: str) -> Path:
+    """The one naming rule: id's colon → dash, plus extension.
+    All stages derive artifact filenames through this function."""
+    return kind_dir / f"{video_id.replace(':', '-')}{ext}"
+
 for d in (VIDEO_DIR,):
     d.mkdir(parents=True, exist_ok=True)
 
