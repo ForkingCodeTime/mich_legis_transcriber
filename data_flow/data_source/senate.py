@@ -21,36 +21,6 @@ HEADERS = {
         "Origin": "https://cloud.castus.tv",
         "Referer": "https://cloud.castus.tv/",
     }
-
-def probe():
-    
-    resp = requests.post(config.SENATE_LISTING_URL, json=PAYLOAD, headers=HEADERS, timeout=30)
-    
-    resp.raise_for_status()
-    data = resp.json()
-
-    # What shape is the top level?
-    print(f"top-level type: {type(data).__name__}")
-
-    if isinstance(data, dict):
-        print(f"top-level keys: {list(data.keys())}")
-        # Videos are probably under one of these keys — find the list
-        for key, value in data.items():
-            if isinstance(value, list):
-                print(f"  '{key}' is a list with {len(value)} items")
-
-    elif isinstance(data, list):
-        print(f"list with {len(data)} items")
-
-    # Dump the whole thing to a file for leisurely inspection
-    with open("probe_output.json", "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
-    print("full response written to probe_output.json")
-
-    for item in data["allFiles"]:
-        print(item["_id"])
-        print(item["original_date"])
-        print(item["metadata"]["filename"])
     
 
 def fetch_recent_videos() -> list[FoundVideo]:
@@ -77,5 +47,3 @@ def parse_date(raw: str) -> datetime:
     return datetime.fromisoformat(raw.replace("Z", "+00:00"))
 
 
-if __name__ == "__main__":
-    probe()
