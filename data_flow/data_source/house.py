@@ -1,4 +1,4 @@
-import requests
+import requests, logging
 from bs4 import BeautifulSoup
 from datetime import datetime
 from urllib.parse import urlparse, parse_qs
@@ -19,17 +19,21 @@ def fetch_recent_videos() -> list[FoundVideo]:
             org_code = filename.split("-")[0]
             
             raw_date = a.get_text(strip=True)                            # "Friday, January 16, 2026"
-            published = parse_date(raw_date)
+            date_part, _, extra = raw_date.partition(" - ")      # ("Wednesday, July 29, 2026", " - ", "Part 2")
+            published = parse_date(date_part)
+            video_title = f"{config.HOUSE_TYPE_CODES.get(org_code, org_code)} {published.date().isoformat()}"
+            if extra:
+                video_title += f" - {extra}"
             videos.append(FoundVideo(
                 source="house",
                 source_video_id=filename,
-                title=f"{config.HOUSE_TYPE_CODES.get(org_code, org_code)} {published.date().isoformat()}",
+                title=video_title,
                 published_at=published,
                 page_url=f"https://house.mi.gov/VideoArchivePlayer?video={filename}",
                 media_url=config.HOUSE_MEDIA_TEMPLATE.format(filename=filename)
             ))
         except Exception as e:
-            print(f"House: skipping malformed entry:{e}")
+            logging.error(f"House: skipping malformed entry:{e}")
         
     return videos
 

@@ -1,4 +1,4 @@
-import subprocess
+import subprocess, logging
 from . import config
 import os
 
@@ -26,12 +26,12 @@ def download_video(video_row) -> tuple[bool, str]:
     )
 
     if result.returncode != 0:
-        print(f"error downloading video {video_row['id']}: {result.stderr}")
+        logging.error(f"error downloading video {video_row['id']}: {result.stderr}")
         partial.unlink(missing_ok=True)
         return False, result.stderr[-300:]
     
     if not partial.exists() or partial.stat().st_size == 0:
-        print("Download produced no file for some reason")
+        logging.error("Download produced no file")
         return False, "Download produced no file"
     
     partial.rename(final_path)
