@@ -15,14 +15,15 @@ def fetch_recent_videos() -> list[FoundVideo]:
     videos = []
     for a in soup.find_all("a", href=lambda h: h and "VideoArchivePlayer" in h):
         try:
-            filename = parse_qs(urlparse(a["href"]).query)["filename"][0]
+            filename = parse_qs(urlparse(a["href"]).query)["video"][0]
             org_code = filename.split("-")[0]
+            
             raw_date = a.get_text(strip=True)                            # "Friday, January 16, 2026"
             published = parse_date(raw_date)
             videos.append(FoundVideo(
                 source="house",
                 source_video_id=filename,
-                title=f"{config.HOUSE_TYPE_CODES.get(code, code)} {published.date().isoformat()}",
+                title=f"{config.HOUSE_TYPE_CODES.get(org_code, org_code)} {published.date().isoformat()}",
                 published_at=published,
                 page_url=f"https://house.mi.gov/VideoArchivePlayer?video={filename}",
                 media_url=config.HOUSE_MEDIA_TEMPLATE.format(filename=filename)

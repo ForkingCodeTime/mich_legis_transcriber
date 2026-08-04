@@ -68,11 +68,13 @@ HOUSE_TYPE_CODES = {
 
 }
 
+MI_GOV_CA_BUNDLE = Path(__file__).parent.parent / "certs" / "house-mi-gov-chain.pem"
 
 #TEST LIMITS
 MAX_DOWNLOADS_PER_RUN = 3
 MAX_TRANSCRIBES_PER_RUN = 3
 MAX_EXTRACT_AUDIO_PER_RUN = 3  
+POLL_INTERVAL_MINUTES = 180
 
 
 def artifact_path(kind_dir: Path, video_id: str, ext: str) -> Path:

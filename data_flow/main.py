@@ -1,8 +1,12 @@
 from . import config, db
-from .data_source import senate
+from .data_source import senate, house
 from . import video_downloader
 from . import transcriber
 from datetime import datetime, timezone
+import time
+import sys
+import truststore
+truststore.inject_into_ssl()
 
 def reconcile_failures(conn):
     print("reconciling failures")
@@ -37,10 +41,11 @@ def run_loop():
     conn = db.connect_db()
 
     print("fetching recent videos")
-    recent_videos = senate.fetch_recent_videos()
-    print(f"found {len(recent_videos)} recent videos")
-    for video in recent_videos:
-        db.register(conn, video)
+    for adapter in [senate, house]:
+        recent_videos = adapter.fetch_recent_videos()
+        print(f"  {adapter.__name__.split('.')[-1]}: found {len(recent_videos)} videos")
+        for video in recent_videos:
+            db.register(conn, video)
 
     print("videos registered")
 
@@ -76,6 +81,24 @@ def run_loop():
         else:
             db.record_failure(conn, row["id"], error_msg=f"Transcribe failed: {error}")
 
+def main():
+    conn = db.connect_db()
+    reconcile_failures(conn)
+    while True:
+        try:
+            run_loop()
+        except Exception as e:
+
+            print(f"Cycle failed: {e}")
+        print(f"Cycle completed, sleeping for {config.POLL_INTERVAL_MINUTES} minutes")
+        time.sleep(config.POLL_INTERVAL_MINUTES * 60)
+
 if __name__ == "__main__":
-    reconcile_failures(db.connect_db())
-    run_loop()
+    if "--once" in sys.argv:
+        conn = db.connect_db()
+        reconcile_failures(conn)
+        run_loop()
+        conn.close()
+        sys.exit(0)
+    else:
+        main()
