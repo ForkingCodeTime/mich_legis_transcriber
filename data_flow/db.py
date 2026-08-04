@@ -37,9 +37,15 @@ def next_to_download(conn, limit):
         (limit,),
     ).fetchall()
 
-def next_to_transcribe(conn, limit):
+def next_to_extract_audio(conn, limit):
     return conn.execute(
         "SELECT * FROM videos WHERE status = 'downloaded' ORDER BY published_at DESC LIMIT ?",
+        (limit,),
+    ).fetchall()
+
+def next_to_transcribe(conn, limit):
+    return conn.execute(
+        "SELECT * FROM videos WHERE status = 'extracted audio' ORDER BY published_at DESC LIMIT ?",
         (limit,),
     ).fetchall()
 

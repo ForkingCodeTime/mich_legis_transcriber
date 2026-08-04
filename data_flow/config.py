@@ -17,9 +17,9 @@ SENATE_PAGE_TEMPLATE = "https://cloud.castus.tv/vod/misenate/video/{id}?page=ALL
 LOOKBACK_DAYS = 60
 
 #TEST LIMITS
-MAX_DOWNLOADS_PER_RUN = 2
-MAX_TRANSCRIBES_PER_RUN = 2
-
+MAX_DOWNLOADS_PER_RUN = 3
+MAX_TRANSCRIBES_PER_RUN = 3
+MAX_EXTRACT_AUDIO_PER_RUN = 3  
 #setting failure limits on attempted downloads
 MAX_ATTEMPTS = 3
 
