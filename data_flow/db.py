@@ -1,5 +1,5 @@
 import sqlite3
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from . import config
 
 def connect_db():
@@ -32,9 +32,11 @@ def register(conn, v):
     conn.commit()
 
 def next_to_download(conn, limit):
+    cutoff = datetime.now(timezone.utc) - timedelta(days=config.LOOKBACK_DAYS).isoformat()
     return conn.execute(
-        "SELECT * FROM videos WHERE status = 'discovered' ORDER BY published_at DESC LIMIT ?",
-        (limit,),
+        "SELECT * FROM videos WHERE status = 'discovered' AND published_at >= ?"
+        "ORDER BY published_at DESC LIMIT ?",
+        (cutoff,limit),
     ).fetchall()
 
 def next_to_extract_audio(conn, limit):
