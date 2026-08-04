@@ -32,7 +32,7 @@ def register(conn, v):
     conn.commit()
 
 def next_to_download(conn, limit):
-    cutoff = datetime.now(timezone.utc) - timedelta(days=config.LOOKBACK_DAYS).isoformat()
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=config.LOOKBACK_DAYS)).isoformat()
     return conn.execute(
         "SELECT * FROM videos WHERE status = 'discovered' AND published_at >= ?"
         "ORDER BY published_at DESC LIMIT ?",
