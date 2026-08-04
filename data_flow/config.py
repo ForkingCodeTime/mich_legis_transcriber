@@ -16,6 +16,7 @@ SENATE_PAGE_TEMPLATE = "https://cloud.castus.tv/vod/misenate/video/{id}?page=ALL
 WHISPER_MODEL = "base"
 
 LOOKBACK_DAYS = 60
+CHUNK_SECONDS = 1800
 
 #TEST LIMITS
 MAX_DOWNLOADS_PER_RUN = 3

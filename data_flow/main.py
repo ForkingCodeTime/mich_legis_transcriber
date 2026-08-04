@@ -47,6 +47,7 @@ def run_loop():
     print("downloading videos")
     for row in db.next_to_download(conn, config.MAX_DOWNLOADS_PER_RUN):
         print(f"downloading {row['title']}…")
+        print(f"video id: {row['id']}")
         print(f"page url: {row['media_url']}")
         db.set_status(conn, row['id'], "downloading")
         ok, error = video_downloader.download_video(row)
